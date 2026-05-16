@@ -1,0 +1,1350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quality Management Deliverables Tracker</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  
+</head>
+<body class="bg-slate-100">
+  <div id="root"></div>
+
+  <script>
+window.addEventListener('DOMContentLoaded', function() {
+function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
+const {
+  useMemo,
+  useState
+} = React;
+const SITE_OWNER = "Katlego Machaka";
+const APP_SLOGAN = "Quality Management Deliverables Tracking & Compliance Monitoring";
+const ESKOM_LOGO = "https://upload.wikimedia.org/wikipedia/en/thumb/f/f1/Eskom_Holdings_SOC_Ltd_logo.svg/512px-Eskom_Holdings_SOC_Ltd_logo.svg.png";
+const SUPER_ADMINS = ["katlego.machaka@eskom.co.za", "sanjiv@eskom.co.za"];
+const roles = ["Super Admin", "Senior Manager", "Section Head", "Section Manager", "Team Lead", "Team Member", "Auditor", "Compliance Officer", "Read-Only Viewer"];
+const periods = ["Weekly", "Monthly", "Quarterly", "Annual"];
+const statuses = ["Not Started", "In Progress", "Completed", "Overdue", "Blocked", "In Review"];
+const priorities = ["Critical", "High", "Medium", "Low"];
+const categoriesSeed = ["Audit", "Compliance", "Quality Assurance", "Document Control", "Corrective Action", "Operational Excellence", "Governance", "Other"];
+const sectionsSeed = ["Quality Assurance", "Compliance Monitoring", "Internal Audits", "Document Control", "Operational Excellence", "Quality Governance", "Quality Support"];
+const DEFAULT_SITE = "Megawatt Park";
+const auditChecklistTemplates = ["Audit Item 1", "Audit Item 2", "Audit Item 3"];
+const complianceChecklistTemplates = ["Compliance Item 1", "Compliance Item 2", "Compliance Item 3"];
+const departmentalAuditSeed = {
+  Monthly: ["Monthly Audit Item 1", "Monthly Audit Item 2", "Monthly Audit Item 3"],
+  Quarterly: ["Quarterly Audit Item 1", "Quarterly Audit Item 2", "Quarterly Audit Item 3"],
+  Annual: ["Annual Audit Item 1", "Annual Audit Item 2", "Annual Audit Item 3"]
+};
+const departmentalComplianceSeed = {
+  Monthly: ["Monthly Compliance Requirement 1", "Monthly Compliance Requirement 2", "Monthly Compliance Requirement 3"],
+  Quarterly: ["Quarterly Compliance Requirement 1", "Quarterly Compliance Requirement 2", "Quarterly Compliance Requirement 3"],
+  Annual: ["Annual Compliance Requirement 1", "Annual Compliance Requirement 2", "Annual Compliance Requirement 3"]
+};
+const initialUsers = [{
+  id: 1,
+  name: "Katlego Machaka",
+  email: "katlego.machaka@eskom.co.za",
+  password: "Admin@123",
+  role: "Super Admin"
+}, {
+  id: 2,
+  name: "Sanjiv",
+  email: "sanjiv@eskom.co.za",
+  password: "Admin@123",
+  role: "Super Admin"
+}, {
+  id: 3,
+  name: "Team Member 1",
+  email: "member1@eskom.co.za",
+  password: "User@123",
+  role: "Team Lead"
+}, {
+  id: 4,
+  name: "Team Member 2",
+  email: "member2@eskom.co.za",
+  password: "User@123",
+  role: "Compliance Officer"
+}, {
+  id: 5,
+  name: "Team Member 3",
+  email: "member3@eskom.co.za",
+  password: "User@123",
+  role: "Auditor"
+}];
+const makeChecklist = list => list.map(item => ({
+  item,
+  completed: false
+}));
+const completeChecklist = list => list.map(item => ({
+  ...item,
+  completed: true
+}));
+const initialDeliverables = [{
+  id: 1,
+  Title: "Monthly Quality Compliance Review",
+  Description: "Review monthly compliance evidence and controls.",
+  Owner: SITE_OWNER,
+  AssignedToName: "Team Member 2",
+  AssignedToEmail: "member2@eskom.co.za",
+  Section: "Compliance Monitoring",
+  Site: DEFAULT_SITE,
+  Period: "Monthly",
+  Category: "Compliance",
+  StartDate: "2026-05-01",
+  DueDate: "2026-05-14",
+  CompletionDate: "",
+  ProgressValue: 60,
+  Status: "In Progress",
+  Priority: "High",
+  ComplianceStatus: "Compliant",
+  SLAStatus: "On Track",
+  ReminderSent: false,
+  AuditChecklist: makeChecklist(auditChecklistTemplates),
+  ComplianceChecklist: makeChecklist(complianceChecklistTemplates)
+}, {
+  id: 2,
+  Title: "Quarterly Internal Audit Pack",
+  Description: "Prepare evidence pack for quality internal audit.",
+  Owner: SITE_OWNER,
+  AssignedToName: "Team Member 3",
+  AssignedToEmail: "member3@eskom.co.za",
+  Section: "Internal Audits",
+  Site: DEFAULT_SITE,
+  Period: "Quarterly",
+  Category: "Audit",
+  StartDate: "2026-04-15",
+  DueDate: "2026-05-12",
+  CompletionDate: "",
+  ProgressValue: 20,
+  Status: "Overdue",
+  Priority: "Critical",
+  ComplianceStatus: "At Risk",
+  SLAStatus: "Breached",
+  ReminderSent: false,
+  AuditChecklist: makeChecklist(auditChecklistTemplates),
+  ComplianceChecklist: makeChecklist(complianceChecklistTemplates)
+}, {
+  id: 3,
+  Title: "Document Control Review",
+  Description: "Confirm current approved quality documents are published.",
+  Owner: SITE_OWNER,
+  AssignedToName: "Team Member 1",
+  AssignedToEmail: "member1@eskom.co.za",
+  Section: "Document Control",
+  Site: DEFAULT_SITE,
+  Period: "Weekly",
+  Category: "Document Control",
+  StartDate: "2026-05-01",
+  DueDate: "2026-05-20",
+  CompletionDate: "2026-05-20",
+  ProgressValue: 100,
+  Status: "Completed",
+  Priority: "Medium",
+  ComplianceStatus: "Compliant",
+  SLAStatus: "Met",
+  ReminderSent: true,
+  AuditChecklist: completeChecklist(makeChecklist(auditChecklistTemplates)),
+  ComplianceChecklist: completeChecklist(makeChecklist(complianceChecklistTemplates))
+}];
+function getStats(items) {
+  const total = items.length;
+  const completed = items.filter(item => item.Status === "Completed").length;
+  const inProgress = items.filter(item => item.Status === "In Progress").length;
+  const overdue = items.filter(item => item.Status === "Overdue" || item.DueDate && new Date(item.DueDate) < new Date() && item.Status !== "Completed").length;
+  const nonCompliant = items.filter(item => item.ComplianceStatus === "At Risk" || item.ComplianceStatus === "Non-Compliant").length;
+  const completionRate = total ? Math.round(completed / total * 100) : 0;
+  const avgProgress = total ? Math.round(items.reduce((sum, item) => sum + Number(item.ProgressValue || 0), 0) / total) : 0;
+  return {
+    total,
+    completed,
+    inProgress,
+    overdue,
+    nonCompliant,
+    completionRate,
+    avgProgress
+  };
+}
+function getChecklistStats(items, key) {
+  const all = items.flatMap(item => item[key] || []);
+  const completed = all.filter(item => item.completed).length;
+  return {
+    total: all.length,
+    completed,
+    rate: all.length ? Math.round(completed / all.length * 100) : 0
+  };
+}
+function Button({
+  children,
+  onClick,
+  className = "",
+  variant = "default",
+  type = "button"
+}) {
+  const base = "rounded-xl px-4 py-2 text-sm font-semibold transition-all";
+  const style = variant === "outline" ? "border border-slate-300 bg-white text-slate-800 hover:bg-slate-50" : variant === "destructive" ? "bg-red-600 text-white hover:bg-red-700" : "bg-blue-700 text-white hover:bg-blue-800";
+  return /*#__PURE__*/React.createElement("button", {
+    type: type,
+    onClick: onClick,
+    className: `${base} ${style} ${className}`
+  }, children);
+}
+function Card({
+  children,
+  className = ""
+}) {
+  return /*#__PURE__*/React.createElement("div", {
+    className: `rounded-3xl border border-white/40 bg-white/90 shadow-xl backdrop-blur ${className}`
+  }, children);
+}
+function CardContent({
+  children,
+  className = ""
+}) {
+  return /*#__PURE__*/React.createElement("div", {
+    className: className || "p-6"
+  }, children);
+}
+function Input(props) {
+  return /*#__PURE__*/React.createElement("input", _extends({}, props, {
+    className: `w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-400 ${props.className || ""}`
+  }));
+}
+function Progress({
+  value,
+  className = ""
+}) {
+  return /*#__PURE__*/React.createElement("div", {
+    className: `h-2 rounded-full bg-slate-200 ${className}`
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "h-2 rounded-full bg-blue-600",
+    style: {
+      width: `${Math.min(100, Math.max(0, Number(value) || 0))}%`
+    }
+  }));
+}
+function SelectBox({
+  value,
+  onChange,
+  children
+}) {
+  return /*#__PURE__*/React.createElement("select", {
+    className: "w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm",
+    value: value,
+    onChange: onChange
+  }, children);
+}
+function EskomLogo() {
+  return /*#__PURE__*/React.createElement("img", {
+    src: ESKOM_LOGO,
+    alt: "Eskom logo",
+    className: "h-12 w-auto object-contain"
+  });
+}
+function Badge({
+  children,
+  tone = "blue"
+}) {
+  const styles = {
+    blue: "bg-blue-50 text-blue-800",
+    green: "bg-emerald-50 text-emerald-800",
+    orange: "bg-orange-50 text-orange-800",
+    red: "bg-red-50 text-red-800",
+    purple: "bg-purple-50 text-purple-800",
+    slate: "bg-slate-50 text-slate-700"
+  };
+  return /*#__PURE__*/React.createElement("span", {
+    className: `rounded-full px-3 py-1 text-xs font-bold ${styles[tone] || styles.blue}`
+  }, children);
+}
+function statusSelectClass(status) {
+  return {
+    "Completed": "bg-emerald-50 text-emerald-800 border-emerald-200",
+    "In Progress": "bg-blue-50 text-blue-800 border-blue-200",
+    "Not Started": "bg-slate-50 text-slate-700 border-slate-200",
+    "Overdue": "bg-red-50 text-red-800 border-red-200",
+    "Blocked": "bg-orange-50 text-orange-800 border-orange-200",
+    "In Review": "bg-purple-50 text-purple-800 border-purple-200"
+  }[status] || "bg-slate-50";
+}
+function App() {
+  const [users, setUsers] = useState(initialUsers);
+  const [currentUser, setCurrentUser] = useState(null);
+  const [authMode, setAuthMode] = useState("landing");
+  const [authForm, setAuthForm] = useState({
+    name: "",
+    email: "",
+    password: ""
+  });
+  const [authError, setAuthError] = useState("");
+  const [deliverables, setDeliverables] = useState(initialDeliverables);
+  const [sections, setSections] = useState(sectionsSeed);
+  const [activeTab, setActiveTab] = useState("My Dashboard");
+  const [selectedUserDashboardEmail, setSelectedUserDashboardEmail] = useState("");
+  const [selectedPeriod, setSelectedPeriod] = useState("All");
+  const [selectedSection, setSelectedSection] = useState("All");
+  const [reportPeriod, setReportPeriod] = useState("Monthly");
+  const [generatedReport, setGeneratedReport] = useState("");
+  const [reminderLog, setReminderLog] = useState([]);
+  const [reminderMessage, setReminderMessage] = useState("Please update your outstanding Quality Management deliverable.");
+  const [newMember, setNewMember] = useState({
+    name: "",
+    email: "",
+    role: "Team Member"
+  });
+  const [newSection, setNewSection] = useState("");
+  const [newSectionOwner, setNewSectionOwner] = useState("");
+  const [categoryOptions, setCategoryOptions] = useState(categoriesSeed);
+  const [newCategory, setNewCategory] = useState("");
+  const [sectionOwners, setSectionOwners] = useState({});
+  const [departmentalAudit, setDepartmentalAudit] = useState(departmentalAuditSeed);
+  const [departmentalCompliance, setDepartmentalCompliance] = useState(departmentalComplianceSeed);
+  const [newDeliverable, setNewDeliverable] = useState({
+    Title: "",
+    Description: "",
+    AssignedToEmail: "",
+    Section: "Quality Assurance",
+    Site: DEFAULT_SITE,
+    Period: "Monthly",
+    DueDate: "",
+    Priority: "Medium",
+    Category: "Compliance",
+    StartDate: "",
+    CompletionDate: ""
+  });
+  const isSuperAdmin = currentUser?.role === "Super Admin";
+  const isSeniorManager = currentUser?.role === "Senior Manager";
+  const hasAdvancedAccess = isSuperAdmin || isSeniorManager;
+  const visibleDeliverables = useMemo(() => {
+    if (!currentUser) return [];
+    const byRole = hasAdvancedAccess ? deliverables : deliverables.filter(item => item.AssignedToEmail.toLowerCase() === currentUser.email.toLowerCase());
+    return byRole.filter(item => (selectedPeriod === "All" || item.Period === selectedPeriod) && (selectedSection === "All" || item.Section === selectedSection));
+  }, [currentUser, deliverables, hasAdvancedAccess, selectedPeriod, selectedSection]);
+  const myDeliverables = useMemo(() => currentUser ? deliverables.filter(item => item.AssignedToEmail.toLowerCase() === currentUser.email.toLowerCase()) : [], [deliverables, currentUser]);
+  const stats = useMemo(() => getStats(visibleDeliverables), [visibleDeliverables]);
+  const myStats = useMemo(() => getStats(myDeliverables), [myDeliverables]);
+  const auditStats = useMemo(() => getChecklistStats(visibleDeliverables, "AuditChecklist"), [visibleDeliverables]);
+  const complianceStats = useMemo(() => getChecklistStats(visibleDeliverables, "ComplianceChecklist"), [visibleDeliverables]);
+  const myAuditStats = useMemo(() => getChecklistStats(myDeliverables, "AuditChecklist"), [myDeliverables]);
+  const myComplianceStats = useMemo(() => getChecklistStats(myDeliverables, "ComplianceChecklist"), [myDeliverables]);
+  const sectionStats = useMemo(() => sections.map(section => ({
+    section,
+    ...getStats(deliverables.filter(item => item.Section === section))
+  })), [sections, deliverables]);
+  const overdueItems = useMemo(() => visibleDeliverables.filter(item => item.Status === "Overdue" || item.DueDate && new Date(item.DueDate) < new Date() && item.Status !== "Completed"), [visibleDeliverables]);
+  const selectedUserDashboard = useMemo(() => {
+    const email = selectedUserDashboardEmail || currentUser?.email || "";
+    const user = users.find(item => item.email === email) || currentUser;
+    const userDeliverables = deliverables.filter(item => item.AssignedToEmail.toLowerCase() === email.toLowerCase());
+    return {
+      user,
+      stats: getStats(userDeliverables)
+    };
+  }, [selectedUserDashboardEmail, currentUser, users, deliverables]);
+  const insights = useMemo(() => {
+    const list = [];
+    if (stats.overdue) list.push(`${stats.overdue} overdue deliverable(s) require follow-up.`);
+    if (auditStats.rate < 80) list.push(`Audit checklist completion is ${auditStats.rate}%.`);
+    if (complianceStats.rate < 80) list.push(`Compliance checklist completion is ${complianceStats.rate}%.`);
+    return list.length ? list : ["Quality deliverables are on track."];
+  }, [stats, auditStats.rate, complianceStats.rate]);
+  function handleLogin() {
+    const user = users.find(item => item.email.toLowerCase() === authForm.email.toLowerCase() && item.password === authForm.password);
+    if (!user) {
+      setAuthError("Invalid email or password");
+      return;
+    }
+    setCurrentUser(user);
+    setAuthError("");
+    setAuthForm({
+      name: "",
+      email: "",
+      password: ""
+    });
+  }
+  function handleRegister() {
+    if (!authForm.name || !authForm.email || !authForm.password) {
+      setAuthError("Complete all fields");
+      return;
+    }
+    if (users.some(item => item.email.toLowerCase() === authForm.email.toLowerCase())) {
+      setAuthError("Email already exists");
+      return;
+    }
+    const role = SUPER_ADMINS.includes(authForm.email.toLowerCase()) ? "Super Admin" : "Team Member";
+    const user = {
+      id: Date.now(),
+      name: authForm.name,
+      email: authForm.email,
+      password: authForm.password,
+      role
+    };
+    setUsers(current => [...current, user]);
+    setCurrentUser(user);
+  }
+  function updateDeliverable(id, field, value) {
+    setDeliverables(current => current.map(item => {
+      if (item.id !== id) return item;
+      if (field === "AssignedToEmail") {
+        const user = users.find(u => u.email === value);
+        return {
+          ...item,
+          AssignedToEmail: value,
+          AssignedToName: user?.name || item.AssignedToName
+        };
+      }
+      if (field === "ProgressValue") {
+        const progress = Math.max(0, Math.min(100, Number(value)));
+        return {
+          ...item,
+          ProgressValue: progress,
+          Status: progress === 100 ? "Completed" : progress > 0 ? "In Progress" : "Not Started"
+        };
+      }
+      return {
+        ...item,
+        [field]: value
+      };
+    }));
+  }
+  function addCategory() {
+    const categoryName = newCategory.trim();
+    if (!categoryName || categoryOptions.some(category => category.toLowerCase() === categoryName.toLowerCase())) return;
+    setCategoryOptions(current => [...current, categoryName]);
+    setNewDeliverable(current => ({
+      ...current,
+      Category: categoryName
+    }));
+    setNewCategory("");
+  }
+  function renameCategory(oldName, newName) {
+    const cleanName = newName.trim();
+    if (!cleanName || cleanName === oldName) return;
+    if (categoryOptions.some(category => category.toLowerCase() === cleanName.toLowerCase())) {
+      alert("A category with this name already exists.");
+      return;
+    }
+    setCategoryOptions(current => current.map(category => category === oldName ? cleanName : category));
+    setDeliverables(current => current.map(item => item.Category === oldName ? {
+      ...item,
+      Category: cleanName
+    } : item));
+  }
+  function deleteCategory(categoryName) {
+    if (categoryOptions.length <= 1) {
+      alert("You must keep at least one category.");
+      return;
+    }
+    const fallbackCategory = categoryOptions.find(category => category !== categoryName) || "Other";
+    if (!confirm(`Delete category "${categoryName}"? Linked deliverables will be moved to "${fallbackCategory}".`)) return;
+    setCategoryOptions(current => current.filter(category => category !== categoryName));
+    setDeliverables(current => current.map(item => item.Category === categoryName ? {
+      ...item,
+      Category: fallbackCategory
+    } : item));
+  }
+  function addTeamMember() {
+    if (!newMember.name || !newMember.email) return;
+    if (users.some(item => item.email.toLowerCase() === newMember.email.toLowerCase())) {
+      alert("Email already exists");
+      return;
+    }
+    setUsers(current => [...current, {
+      id: Date.now(),
+      ...newMember,
+      password: "User@123"
+    }]);
+    setNewMember({
+      name: "",
+      email: "",
+      role: "Team Member"
+    });
+  }
+  function addSection() {
+    const sectionName = newSection.trim();
+    if (!sectionName || sections.includes(sectionName)) return;
+    setSections(current => [...current, sectionName]);
+    setSectionOwners(current => ({
+      ...current,
+      [sectionName]: newSectionOwner.trim()
+    }));
+    setNewSection("");
+    setNewSectionOwner("");
+  }
+  function updateSectionOwner(section, ownerName) {
+    setSectionOwners(current => ({
+      ...current,
+      [section]: ownerName
+    }));
+  }
+  function renameSection(oldName, newName) {
+    const cleanName = newName.trim();
+    if (!cleanName || cleanName === oldName) return;
+    setSections(current => current.map(section => section === oldName ? cleanName : section));
+    setDeliverables(current => current.map(item => item.Section === oldName ? {
+      ...item,
+      Section: cleanName
+    } : item));
+  }
+  function deleteSection(sectionName) {
+    if (sections.length <= 1) return alert("You must keep at least one section.");
+    const fallbackSection = sections.find(section => section !== sectionName) || "Quality Assurance";
+    if (!confirm(`Delete section "${sectionName}"? Any linked deliverables will be moved to "${fallbackSection}".`)) return;
+    setSections(current => current.filter(section => section !== sectionName));
+    setDeliverables(current => current.map(item => item.Section === sectionName ? {
+      ...item,
+      Section: fallbackSection
+    } : item));
+  }
+  function addDeliverable() {
+    if (!newDeliverable.Title || !newDeliverable.AssignedToEmail) return;
+    const assignee = users.find(item => item.email === newDeliverable.AssignedToEmail);
+    setDeliverables(current => [{
+      id: Date.now(),
+      ...newDeliverable,
+      Site: DEFAULT_SITE,
+      Owner: SITE_OWNER,
+      AssignedToName: assignee?.name || "Unassigned",
+      ProgressValue: 0,
+      Status: "Not Started",
+      ComplianceStatus: "Compliant",
+      SLAStatus: "On Track",
+      ReminderSent: false,
+      AuditChecklist: makeChecklist(auditChecklistTemplates),
+      ComplianceChecklist: makeChecklist(complianceChecklistTemplates)
+    }, ...current]);
+    setNewDeliverable({
+      Title: "",
+      Description: "",
+      AssignedToEmail: "",
+      Section: sections[0] || "Quality Assurance",
+      Site: DEFAULT_SITE,
+      Period: "Monthly",
+      Category: "Compliance",
+      StartDate: "",
+      DueDate: "",
+      CompletionDate: "",
+      Priority: "Medium"
+    });
+    setActiveTab("Deliverables");
+  }
+  function addMyDeliverable() {
+    if (!newDeliverable.Title || !currentUser) return;
+    setDeliverables(current => [{
+      id: Date.now(),
+      ...newDeliverable,
+      AssignedToEmail: currentUser.email,
+      AssignedToName: currentUser.name,
+      Site: DEFAULT_SITE,
+      Owner: currentUser.name,
+      ProgressValue: 0,
+      Status: "Not Started",
+      ComplianceStatus: "Compliant",
+      SLAStatus: "On Track",
+      ReminderSent: false,
+      AuditChecklist: makeChecklist(auditChecklistTemplates),
+      ComplianceChecklist: makeChecklist(complianceChecklistTemplates)
+    }, ...current]);
+    setNewDeliverable({
+      Title: "",
+      Description: "",
+      AssignedToEmail: "",
+      Section: sections[0] || "Quality Assurance",
+      Site: DEFAULT_SITE,
+      Period: "Monthly",
+      Category: "Compliance",
+      StartDate: "",
+      DueDate: "",
+      CompletionDate: "",
+      Priority: "Medium"
+    });
+    setActiveTab("Deliverables");
+  }
+  function updateDepartmentRequirement(setter, period, index, value) {
+    setter(current => ({
+      ...current,
+      [period]: current[period].map((item, i) => i === index ? value : item)
+    }));
+  }
+  function addDepartmentRequirement(setter, period, label) {
+    setter(current => ({
+      ...current,
+      [period]: [...current[period], label]
+    }));
+  }
+  function deleteDepartmentRequirement(setter, period, index) {
+    setter(current => ({
+      ...current,
+      [period]: current[period].filter((_, i) => i !== index)
+    }));
+  }
+  function toggleChecklist(id, type, index) {
+    setDeliverables(current => current.map(item => item.id === id ? {
+      ...item,
+      [type]: (item[type] || []).map((check, i) => i === index ? {
+        ...check,
+        completed: !check.completed
+      } : check)
+    } : item));
+  }
+  function updateChecklistText(id, type, index, value) {
+    setDeliverables(current => current.map(item => item.id === id ? {
+      ...item,
+      [type]: (item[type] || []).map((check, i) => i === index ? {
+        ...check,
+        item: value
+      } : check)
+    } : item));
+  }
+  function generateReport() {
+    if (!hasAdvancedAccess) return;
+    const reportItems = deliverables.filter(item => item.Period === reportPeriod);
+    const reportStats = getStats(reportItems);
+    const lines = sections.map(section => {
+      const s = getStats(reportItems.filter(item => item.Section === section));
+      return `${section}: ${s.completed}/${s.total} completed | ${s.overdue} overdue | ${s.completionRate}% completion`;
+    }).join("\n");
+    setGeneratedReport([`${reportPeriod} Quality Management Report`, `Generated by: ${currentUser?.name || "System"}`, `Date: ${new Date().toLocaleString()}`, "", `Total deliverables: ${reportStats.total}`, `Completion rate: ${reportStats.completionRate}%`, `Overdue: ${reportStats.overdue}`, "", "Section Performance", lines].join("\n"));
+  }
+  function prepareReminder(item) {
+    const createdAt = new Date().toLocaleString();
+    const reminder = {
+      id: `${item.id}-${Date.now()}`,
+      title: item.Title,
+      to: item.AssignedToEmail,
+      assignee: item.AssignedToName,
+      dueDate: item.DueDate,
+      section: item.Section,
+      status: item.Status,
+      createdAt,
+      message: reminderMessage
+    };
+    setReminderLog(current => [reminder, ...current].slice(0, 25));
+    setDeliverables(current => current.map(d => d.id === item.id ? {
+      ...d,
+      ReminderSent: true,
+      LastReminderDate: createdAt
+    } : d));
+    alert(`Reminder prepared for ${item.AssignedToName}.`);
+  }
+  function sendReminders(overdueOnly = false) {
+    const targets = deliverables.filter(item => item.Status !== "Completed" && (!overdueOnly || item.Status === "Overdue" || item.DueDate && new Date(item.DueDate) < new Date()));
+    const createdAt = new Date().toLocaleString();
+    setReminderLog(current => [...targets.map(item => ({
+      id: `${item.id}-${Date.now()}`,
+      title: item.Title,
+      to: item.AssignedToEmail,
+      assignee: item.AssignedToName,
+      dueDate: item.DueDate,
+      section: item.Section,
+      status: item.Status,
+      createdAt,
+      message: overdueOnly ? `URGENT: ${reminderMessage}` : reminderMessage
+    })), ...current].slice(0, 25));
+    alert(`${targets.length} reminder(s) prepared.`);
+  }
+  const tabs = hasAdvancedAccess ? ["Dashboard", "My Dashboard", "Department Dashboard", "Deliverables", "Checklists", "Reports", "Admin"] : ["My Dashboard", "Deliverables"];
+  if (!currentUser) {
+    return /*#__PURE__*/React.createElement("main", {
+      className: "min-h-screen bg-gradient-to-br from-white via-blue-50 to-slate-100"
+    }, authMode === "landing" ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("nav", {
+      className: "flex items-center justify-between border-b bg-white/80 px-8 py-4 backdrop-blur"
+    }, /*#__PURE__*/React.createElement(EskomLogo, null), /*#__PURE__*/React.createElement("div", {
+      className: "flex gap-3"
+    }, /*#__PURE__*/React.createElement(Button, {
+      variant: "outline",
+      onClick: () => setAuthMode("login")
+    }, "Login"), /*#__PURE__*/React.createElement(Button, {
+      onClick: () => setAuthMode("register")
+    }, "Register"))), /*#__PURE__*/React.createElement("section", {
+      className: "grid min-h-[560px] items-center gap-10 px-10 py-16 lg:grid-cols-[1.1fr_0.9fr]"
+    }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement(Badge, null, "Quality Management Department"), /*#__PURE__*/React.createElement("h1", {
+      className: "mt-6 max-w-4xl text-5xl font-black leading-tight text-blue-950"
+    }, APP_SLOGAN), /*#__PURE__*/React.createElement("p", {
+      className: "mt-6 max-w-2xl text-lg text-slate-600"
+    }, "Track Quality Management deliverables, audit readiness, compliance requirements, corrective actions and weekly/monthly/quarterly performance."), /*#__PURE__*/React.createElement("div", {
+      className: "mt-8 flex flex-wrap gap-3"
+    }, /*#__PURE__*/React.createElement(Button, {
+      onClick: () => setAuthMode("login")
+    }, "Login"), /*#__PURE__*/React.createElement(Button, {
+      variant: "outline",
+      onClick: () => setAuthMode("register")
+    }, "Register"))), /*#__PURE__*/React.createElement(Card, null, /*#__PURE__*/React.createElement(CardContent, {
+      className: "p-8"
+    }, /*#__PURE__*/React.createElement(EskomLogo, null), /*#__PURE__*/React.createElement("div", {
+      className: "mt-8 grid gap-4"
+    }, ["Deliverables tracking", "Editable audit checklists", "Editable compliance requirements", "Power Automate reminder-ready", "SharePoint / Power Apps compatible"].map(item => /*#__PURE__*/React.createElement("div", {
+      key: item,
+      className: "rounded-2xl bg-blue-50 p-4 font-semibold text-blue-950"
+    }, "\u2713 ", item))))))) : /*#__PURE__*/React.createElement("div", {
+      className: "mx-auto grid min-h-screen max-w-md content-center p-6"
+    }, /*#__PURE__*/React.createElement(Card, null, /*#__PURE__*/React.createElement(CardContent, {
+      className: "grid gap-4 p-6"
+    }, /*#__PURE__*/React.createElement(Button, {
+      variant: "outline",
+      onClick: () => setAuthMode("landing")
+    }, "\u2190 Back"), /*#__PURE__*/React.createElement(EskomLogo, null), /*#__PURE__*/React.createElement("h1", {
+      className: "text-2xl font-bold text-blue-950"
+    }, "Quality Management Access"), authMode === "register" && /*#__PURE__*/React.createElement(Input, {
+      placeholder: "Full name",
+      value: authForm.name,
+      onChange: e => setAuthForm({
+        ...authForm,
+        name: e.target.value
+      })
+    }), /*#__PURE__*/React.createElement(Input, {
+      placeholder: "Email",
+      value: authForm.email,
+      onChange: e => setAuthForm({
+        ...authForm,
+        email: e.target.value
+      })
+    }), /*#__PURE__*/React.createElement(Input, {
+      type: "password",
+      placeholder: "Password",
+      value: authForm.password,
+      onChange: e => setAuthForm({
+        ...authForm,
+        password: e.target.value
+      })
+    }), authError && /*#__PURE__*/React.createElement("p", {
+      className: "text-sm text-red-600"
+    }, authError), /*#__PURE__*/React.createElement(Button, {
+      onClick: authMode === "login" ? handleLogin : handleRegister
+    }, authMode === "login" ? "Login" : "Create Account"), /*#__PURE__*/React.createElement(Button, {
+      variant: "outline",
+      onClick: () => setAuthMode(authMode === "login" ? "register" : "login")
+    }, authMode === "login" ? "Register instead" : "Login instead"), /*#__PURE__*/React.createElement("p", {
+      className: "rounded-lg bg-slate-50 p-3 text-sm text-slate-600"
+    }, "Demo: katlego.machaka@eskom.co.za / Admin@123")))));
+  }
+  return /*#__PURE__*/React.createElement("main", {
+    className: "min-h-screen bg-gradient-to-br from-slate-100 via-blue-50 to-slate-200 text-slate-900"
+  }, /*#__PURE__*/React.createElement("header", {
+    className: "sticky top-0 z-20 border-b border-white/20 bg-gradient-to-r from-blue-950 via-blue-900 to-slate-900 px-6 py-4 text-white shadow-2xl"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "flex flex-wrap items-center justify-between gap-4"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "flex items-center gap-4"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "rounded-2xl bg-white/10 p-3"
+  }, /*#__PURE__*/React.createElement(EskomLogo, null)), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h1", {
+    className: "text-2xl font-black text-white"
+  }, "Quality Management Deliverables"), /*#__PURE__*/React.createElement("p", {
+    className: "text-xs uppercase tracking-[0.25em] text-blue-100"
+  }, APP_SLOGAN))), /*#__PURE__*/React.createElement("div", {
+    className: "flex items-center gap-3"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "rounded-2xl bg-white/10 px-4 py-2"
+  }, /*#__PURE__*/React.createElement("b", null, "Hello ", currentUser.name), " \xB7 ", currentUser.role), /*#__PURE__*/React.createElement(Button, {
+    variant: "outline",
+    onClick: () => setCurrentUser(null)
+  }, "Logout"))), /*#__PURE__*/React.createElement("nav", {
+    className: "mt-4 flex flex-wrap gap-3"
+  }, tabs.map(tab => /*#__PURE__*/React.createElement("button", {
+    key: tab,
+    onClick: () => setActiveTab(tab),
+    className: `rounded-2xl px-4 py-2 text-sm font-bold ${activeTab === tab ? "bg-white text-blue-950" : "border border-white/20 bg-white/10 text-white"}`
+  }, tab)))), /*#__PURE__*/React.createElement("div", {
+    className: "grid gap-5 p-6"
+  }, /*#__PURE__*/React.createElement("section", {
+    className: "flex flex-wrap gap-3 rounded-2xl bg-white p-4 shadow-sm"
+  }, /*#__PURE__*/React.createElement(SelectBox, {
+    value: selectedPeriod,
+    onChange: e => setSelectedPeriod(e.target.value)
+  }, /*#__PURE__*/React.createElement("option", null, "All"), periods.map(p => /*#__PURE__*/React.createElement("option", {
+    key: p
+  }, p))), /*#__PURE__*/React.createElement(SelectBox, {
+    value: selectedSection,
+    onChange: e => setSelectedSection(e.target.value)
+  }, /*#__PURE__*/React.createElement("option", null, "All"), sections.map(s => /*#__PURE__*/React.createElement("option", {
+    key: s
+  }, s))), /*#__PURE__*/React.createElement(Button, {
+    variant: "outline",
+    onClick: () => {
+      setSelectedPeriod("All");
+      setSelectedSection("All");
+    }
+  }, "Reset Filters")), activeTab === "Dashboard" && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("section", {
+    className: "grid gap-5 md:grid-cols-2 xl:grid-cols-4"
+  }, [{
+    label: "Total",
+    value: stats.total,
+    tone: "blue"
+  }, {
+    label: "Completed",
+    value: stats.completed,
+    tone: "green"
+  }, {
+    label: "In Progress",
+    value: stats.inProgress,
+    tone: "blue"
+  }, {
+    label: "Overdue",
+    value: stats.overdue,
+    tone: "orange"
+  }, {
+    label: "Categories",
+    value: categoryOptions.length,
+    tone: "blue"
+  }, {
+    label: "Non-Compliant",
+    value: stats.nonCompliant,
+    tone: "purple"
+  }, {
+    label: "Audit",
+    value: `${auditStats.rate}%`,
+    tone: "purple"
+  }, {
+    label: "Controls",
+    value: `${complianceStats.rate}%`,
+    tone: "orange"
+  }].map(item => /*#__PURE__*/React.createElement(Card, {
+    key: item.label
+  }, /*#__PURE__*/React.createElement(CardContent, {
+    className: "p-5"
+  }, /*#__PURE__*/React.createElement(Badge, {
+    tone: item.tone
+  }, item.label), /*#__PURE__*/React.createElement("p", {
+    className: "mt-3 text-3xl font-black text-blue-950"
+  }, item.value))))), /*#__PURE__*/React.createElement("section", {
+    className: "grid gap-5 xl:grid-cols-[1.3fr_1fr]"
+  }, /*#__PURE__*/React.createElement(Card, null, /*#__PURE__*/React.createElement(CardContent, {
+    className: "p-6"
+  }, /*#__PURE__*/React.createElement("h2", {
+    className: "font-bold text-blue-950"
+  }, "Section Performance"), /*#__PURE__*/React.createElement("div", {
+    className: "mt-4 overflow-auto"
+  }, /*#__PURE__*/React.createElement("table", {
+    className: "w-full text-left text-sm"
+  }, /*#__PURE__*/React.createElement("thead", null, /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("th", null, "Section"), /*#__PURE__*/React.createElement("th", null, "Total"), /*#__PURE__*/React.createElement("th", null, "Done"), /*#__PURE__*/React.createElement("th", null, "Overdue"), /*#__PURE__*/React.createElement("th", null, "Completion"))), /*#__PURE__*/React.createElement("tbody", null, sectionStats.map(row => /*#__PURE__*/React.createElement("tr", {
+    key: row.section,
+    className: "border-t"
+  }, /*#__PURE__*/React.createElement("td", {
+    className: "py-3"
+  }, row.section), /*#__PURE__*/React.createElement("td", null, row.total), /*#__PURE__*/React.createElement("td", null, row.completed), /*#__PURE__*/React.createElement("td", null, row.overdue), /*#__PURE__*/React.createElement("td", null, /*#__PURE__*/React.createElement(Progress, {
+    value: row.completionRate
+  }), row.completionRate, "%")))))))), /*#__PURE__*/React.createElement(Card, null, /*#__PURE__*/React.createElement(CardContent, {
+    className: "p-6"
+  }, /*#__PURE__*/React.createElement("h2", {
+    className: "font-bold text-blue-950"
+  }, "Quality Insights"), /*#__PURE__*/React.createElement("div", {
+    className: "mt-4 grid gap-3"
+  }, insights.map(i => /*#__PURE__*/React.createElement("div", {
+    key: i,
+    className: "rounded-xl bg-blue-50 p-3 text-sm text-blue-950"
+  }, "\uD83D\uDCA1 ", i))), /*#__PURE__*/React.createElement("div", {
+    className: "mt-4 grid gap-2"
+  }, /*#__PURE__*/React.createElement(Input, {
+    value: reminderMessage,
+    onChange: e => setReminderMessage(e.target.value)
+  }), /*#__PURE__*/React.createElement(Button, {
+    onClick: () => sendReminders(false)
+  }, "Send Outstanding"), /*#__PURE__*/React.createElement(Button, {
+    variant: "outline",
+    onClick: () => sendReminders(true)
+  }, "Send Overdue Only")))))), activeTab === "My Dashboard" && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("section", {
+    className: "rounded-3xl bg-gradient-to-br from-blue-900 to-blue-700 p-8 text-white shadow-lg"
+  }, /*#__PURE__*/React.createElement("p", {
+    className: "text-sm uppercase tracking-[0.25em] text-blue-100"
+  }, "Individual Dashboard"), /*#__PURE__*/React.createElement("h2", {
+    className: "mt-3 text-4xl font-black"
+  }, "Hello ", currentUser.name), /*#__PURE__*/React.createElement("p", {
+    className: "mt-2 text-blue-100"
+  }, "Your personalised Quality Management dashboard.")), /*#__PURE__*/React.createElement("section", {
+    className: "grid gap-4 md:grid-cols-4"
+  }, [{
+    label: "My Deliverables",
+    value: myStats.total,
+    tone: "blue"
+  }, {
+    label: "Completed",
+    value: myStats.completed,
+    tone: "green"
+  }, {
+    label: "Overdue",
+    value: myStats.overdue,
+    tone: "orange"
+  }, {
+    label: "My Progress",
+    value: `${myStats.avgProgress}%`,
+    tone: "purple"
+  }].map(item => /*#__PURE__*/React.createElement(Card, {
+    key: item.label
+  }, /*#__PURE__*/React.createElement(CardContent, {
+    className: "p-5"
+  }, /*#__PURE__*/React.createElement(Badge, {
+    tone: item.tone
+  }, item.label), /*#__PURE__*/React.createElement("p", {
+    className: "mt-3 text-3xl font-black text-blue-950"
+  }, item.value))))), /*#__PURE__*/React.createElement("section", {
+    className: "grid gap-5 xl:grid-cols-[1fr_1fr]"
+  }, /*#__PURE__*/React.createElement(Card, null, /*#__PURE__*/React.createElement(CardContent, {
+    className: "grid gap-4 p-6"
+  }, /*#__PURE__*/React.createElement("h2", {
+    className: "font-bold text-blue-950"
+  }, "Add My Deliverable"), /*#__PURE__*/React.createElement(Input, {
+    placeholder: "Deliverable title",
+    value: newDeliverable.Title,
+    onChange: e => setNewDeliverable({
+      ...newDeliverable,
+      Title: e.target.value
+    })
+  }), /*#__PURE__*/React.createElement(Input, {
+    placeholder: "Description",
+    value: newDeliverable.Description,
+    onChange: e => setNewDeliverable({
+      ...newDeliverable,
+      Description: e.target.value
+    })
+  }), /*#__PURE__*/React.createElement(SelectBox, {
+    value: newDeliverable.Section,
+    onChange: e => setNewDeliverable({
+      ...newDeliverable,
+      Section: e.target.value
+    })
+  }, sections.map(s => /*#__PURE__*/React.createElement("option", {
+    key: s
+  }, s))), /*#__PURE__*/React.createElement(SelectBox, {
+    value: newDeliverable.Period,
+    onChange: e => setNewDeliverable({
+      ...newDeliverable,
+      Period: e.target.value
+    })
+  }, periods.map(p => /*#__PURE__*/React.createElement("option", {
+    key: p
+  }, p))), /*#__PURE__*/React.createElement(SelectBox, {
+    value: newDeliverable.Category,
+    onChange: e => setNewDeliverable({
+      ...newDeliverable,
+      Category: e.target.value
+    })
+  }, categoryOptions.map(c => /*#__PURE__*/React.createElement("option", {
+    key: c
+  }, c))), /*#__PURE__*/React.createElement("div", {
+    className: "flex gap-2"
+  }, /*#__PURE__*/React.createElement(Input, {
+    placeholder: "Add new category",
+    value: newCategory,
+    onChange: e => setNewCategory(e.target.value)
+  }), /*#__PURE__*/React.createElement(Button, {
+    variant: "outline",
+    onClick: addCategory
+  }, "Add Category")), /*#__PURE__*/React.createElement("div", {
+    className: "grid gap-3 md:grid-cols-3"
+  }, /*#__PURE__*/React.createElement(Input, {
+    type: "date",
+    value: newDeliverable.StartDate,
+    onChange: e => setNewDeliverable({
+      ...newDeliverable,
+      StartDate: e.target.value
+    })
+  }), /*#__PURE__*/React.createElement(Input, {
+    type: "date",
+    value: newDeliverable.DueDate,
+    onChange: e => setNewDeliverable({
+      ...newDeliverable,
+      DueDate: e.target.value
+    })
+  }), /*#__PURE__*/React.createElement(Input, {
+    type: "date",
+    value: newDeliverable.CompletionDate,
+    onChange: e => setNewDeliverable({
+      ...newDeliverable,
+      CompletionDate: e.target.value
+    })
+  })), /*#__PURE__*/React.createElement(SelectBox, {
+    value: newDeliverable.Priority,
+    onChange: e => setNewDeliverable({
+      ...newDeliverable,
+      Priority: e.target.value
+    })
+  }, priorities.map(p => /*#__PURE__*/React.createElement("option", {
+    key: p
+  }, p))), /*#__PURE__*/React.createElement(Button, {
+    onClick: addMyDeliverable
+  }, "Add My Deliverable"))), /*#__PURE__*/React.createElement(Card, null, /*#__PURE__*/React.createElement(CardContent, {
+    className: "p-6"
+  }, /*#__PURE__*/React.createElement("h2", {
+    className: "font-bold text-blue-950"
+  }, "My Checklist Completion"), /*#__PURE__*/React.createElement("div", {
+    className: "mt-5 grid gap-4"
+  }, /*#__PURE__*/React.createElement("div", null, "Audit checklist ", /*#__PURE__*/React.createElement("b", null, myAuditStats.rate, "%"), /*#__PURE__*/React.createElement(Progress, {
+    value: myAuditStats.rate
+  })), /*#__PURE__*/React.createElement("div", null, "Compliance checklist ", /*#__PURE__*/React.createElement("b", null, myComplianceStats.rate, "%"), /*#__PURE__*/React.createElement(Progress, {
+    value: myComplianceStats.rate
+  }))))))), activeTab === "Department Dashboard" && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("section", {
+    className: "rounded-3xl bg-white p-6 shadow-sm"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "flex flex-wrap items-center justify-between gap-3"
+  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("p", {
+    className: "text-sm uppercase tracking-[0.25em] text-blue-700"
+  }, "Departmental Dashboard"), /*#__PURE__*/React.createElement("h2", {
+    className: "mt-2 text-3xl font-black text-blue-950"
+  }, "Quality Management Department")), hasAdvancedAccess && /*#__PURE__*/React.createElement(SelectBox, {
+    value: selectedUserDashboardEmail || currentUser.email,
+    onChange: e => setSelectedUserDashboardEmail(e.target.value)
+  }, users.map(u => /*#__PURE__*/React.createElement("option", {
+    key: u.id,
+    value: u.email
+  }, u.name))))), /*#__PURE__*/React.createElement("section", {
+    className: "grid gap-4 md:grid-cols-5"
+  }, [{
+    label: "Department Total",
+    value: stats.total,
+    tone: "blue"
+  }, {
+    label: "Completed",
+    value: stats.completed,
+    tone: "green"
+  }, {
+    label: "Overdue",
+    value: stats.overdue,
+    tone: "orange"
+  }, {
+    label: "Audit",
+    value: `${auditStats.rate}%`,
+    tone: "purple"
+  }, {
+    label: "Compliance",
+    value: `${complianceStats.rate}%`,
+    tone: "orange"
+  }].map(item => /*#__PURE__*/React.createElement(Card, {
+    key: item.label
+  }, /*#__PURE__*/React.createElement(CardContent, {
+    className: "p-5"
+  }, /*#__PURE__*/React.createElement(Badge, {
+    tone: item.tone
+  }, item.label), /*#__PURE__*/React.createElement("p", {
+    className: "mt-3 text-3xl font-black text-blue-950"
+  }, item.value))))), /*#__PURE__*/React.createElement(Card, null, /*#__PURE__*/React.createElement(CardContent, {
+    className: "p-6"
+  }, /*#__PURE__*/React.createElement("h2", {
+    className: "font-bold text-blue-950"
+  }, "Selected User Dashboard"), /*#__PURE__*/React.createElement("p", {
+    className: "mt-2 text-2xl font-black text-blue-950"
+  }, "Hello ", selectedUserDashboard.user?.name), /*#__PURE__*/React.createElement("p", null, "Deliverables: ", selectedUserDashboard.stats.total, " | Completed: ", selectedUserDashboard.stats.completed, " | Overdue: ", selectedUserDashboard.stats.overdue)))), activeTab === "Deliverables" && /*#__PURE__*/React.createElement(Card, null, /*#__PURE__*/React.createElement(CardContent, {
+    className: "p-6"
+  }, /*#__PURE__*/React.createElement("h2", {
+    className: "font-bold text-blue-950"
+  }, "Deliverables Register"), /*#__PURE__*/React.createElement("div", {
+    className: "mt-4 overflow-auto"
+  }, /*#__PURE__*/React.createElement("table", {
+    className: "w-full min-w-[1100px] text-left text-sm"
+  }, /*#__PURE__*/React.createElement("thead", null, /*#__PURE__*/React.createElement("tr", {
+    className: "text-xs uppercase text-blue-900"
+  }, /*#__PURE__*/React.createElement("th", null, "Title"), /*#__PURE__*/React.createElement("th", null, "Section"), /*#__PURE__*/React.createElement("th", null, "Assignee"), /*#__PURE__*/React.createElement("th", null, "Start"), /*#__PURE__*/React.createElement("th", null, "Due"), /*#__PURE__*/React.createElement("th", null, "Completion"), /*#__PURE__*/React.createElement("th", null, "Progress"), /*#__PURE__*/React.createElement("th", null, "Status"), /*#__PURE__*/React.createElement("th", null, "Priority"), /*#__PURE__*/React.createElement("th", null, "Category"), /*#__PURE__*/React.createElement("th", null, "Reminder"))), /*#__PURE__*/React.createElement("tbody", null, visibleDeliverables.map(item => /*#__PURE__*/React.createElement("tr", {
+    key: item.id,
+    className: "border-t align-top"
+  }, /*#__PURE__*/React.createElement("td", {
+    className: "py-2"
+  }, /*#__PURE__*/React.createElement(Input, {
+    value: item.Title,
+    onChange: e => updateDeliverable(item.id, "Title", e.target.value)
+  })), /*#__PURE__*/React.createElement("td", null, /*#__PURE__*/React.createElement(SelectBox, {
+    value: item.Section,
+    onChange: e => updateDeliverable(item.id, "Section", e.target.value)
+  }, sections.map(s => /*#__PURE__*/React.createElement("option", {
+    key: s
+  }, s)))), /*#__PURE__*/React.createElement("td", null, /*#__PURE__*/React.createElement(SelectBox, {
+    value: item.AssignedToEmail,
+    onChange: e => updateDeliverable(item.id, "AssignedToEmail", e.target.value)
+  }, users.map(u => /*#__PURE__*/React.createElement("option", {
+    key: u.id,
+    value: u.email
+  }, u.name)))), /*#__PURE__*/React.createElement("td", null, /*#__PURE__*/React.createElement(Input, {
+    type: "date",
+    value: item.StartDate || "",
+    onChange: e => updateDeliverable(item.id, "StartDate", e.target.value)
+  })), /*#__PURE__*/React.createElement("td", null, /*#__PURE__*/React.createElement(Input, {
+    type: "date",
+    value: item.DueDate,
+    onChange: e => updateDeliverable(item.id, "DueDate", e.target.value)
+  })), /*#__PURE__*/React.createElement("td", null, /*#__PURE__*/React.createElement(Input, {
+    type: "date",
+    value: item.CompletionDate || "",
+    onChange: e => updateDeliverable(item.id, "CompletionDate", e.target.value)
+  })), /*#__PURE__*/React.createElement("td", null, /*#__PURE__*/React.createElement(Input, {
+    type: "number",
+    min: "0",
+    max: "100",
+    value: item.ProgressValue,
+    onChange: e => updateDeliverable(item.id, "ProgressValue", e.target.value)
+  })), /*#__PURE__*/React.createElement("td", null, /*#__PURE__*/React.createElement("select", {
+    className: `rounded-md border px-3 py-2 text-sm font-semibold ${statusSelectClass(item.Status)}`,
+    value: item.Status,
+    onChange: e => updateDeliverable(item.id, "Status", e.target.value)
+  }, statuses.map(s => /*#__PURE__*/React.createElement("option", {
+    key: s
+  }, s)))), /*#__PURE__*/React.createElement("td", null, /*#__PURE__*/React.createElement(SelectBox, {
+    value: item.Priority,
+    onChange: e => updateDeliverable(item.id, "Priority", e.target.value)
+  }, priorities.map(p => /*#__PURE__*/React.createElement("option", {
+    key: p
+  }, p)))), /*#__PURE__*/React.createElement("td", null, /*#__PURE__*/React.createElement(SelectBox, {
+    value: item.Category || "Other",
+    onChange: e => updateDeliverable(item.id, "Category", e.target.value)
+  }, categoryOptions.map(c => /*#__PURE__*/React.createElement("option", {
+    key: c
+  }, c)))), /*#__PURE__*/React.createElement("td", null, /*#__PURE__*/React.createElement(Button, {
+    variant: "outline",
+    onClick: () => prepareReminder(item)
+  }, item.ReminderSent ? "Resend" : "Send"))))))))), activeTab === "Checklists" && /*#__PURE__*/React.createElement("section", {
+    className: "grid gap-5 xl:grid-cols-2"
+  }, /*#__PURE__*/React.createElement(Card, null, /*#__PURE__*/React.createElement(CardContent, {
+    className: "p-6"
+  }, /*#__PURE__*/React.createElement("h2", {
+    className: "font-bold text-blue-950"
+  }, "Departmental Audit Requirements"), /*#__PURE__*/React.createElement("div", {
+    className: "mt-4 grid gap-4"
+  }, Object.entries(departmentalAudit).map(([period, items]) => /*#__PURE__*/React.createElement("div", {
+    key: period,
+    className: "rounded-2xl border bg-slate-50 p-4"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "mb-3 flex items-center justify-between"
+  }, /*#__PURE__*/React.createElement("h3", {
+    className: "font-bold"
+  }, period), /*#__PURE__*/React.createElement(Button, {
+    onClick: () => addDepartmentRequirement(setDepartmentalAudit, period, `${period} Audit Requirement`)
+  }, "Add")), items.map((item, index) => /*#__PURE__*/React.createElement("div", {
+    key: index,
+    className: "grid gap-2 rounded-xl bg-white p-3 md:grid-cols-[1fr_auto]"
+  }, /*#__PURE__*/React.createElement(Input, {
+    value: item,
+    onChange: e => updateDepartmentRequirement(setDepartmentalAudit, period, index, e.target.value)
+  }), /*#__PURE__*/React.createElement(Button, {
+    variant: "destructive",
+    onClick: () => deleteDepartmentRequirement(setDepartmentalAudit, period, index)
+  }, "Delete")))))))), /*#__PURE__*/React.createElement(Card, null, /*#__PURE__*/React.createElement(CardContent, {
+    className: "p-6"
+  }, /*#__PURE__*/React.createElement("h2", {
+    className: "font-bold text-blue-950"
+  }, "Departmental Compliance Requirements"), /*#__PURE__*/React.createElement("div", {
+    className: "mt-4 grid gap-4"
+  }, Object.entries(departmentalCompliance).map(([period, items]) => /*#__PURE__*/React.createElement("div", {
+    key: period,
+    className: "rounded-2xl border bg-slate-50 p-4"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "mb-3 flex items-center justify-between"
+  }, /*#__PURE__*/React.createElement("h3", {
+    className: "font-bold"
+  }, period), /*#__PURE__*/React.createElement(Button, {
+    onClick: () => addDepartmentRequirement(setDepartmentalCompliance, period, `${period} Compliance Requirement`)
+  }, "Add")), items.map((item, index) => /*#__PURE__*/React.createElement("div", {
+    key: index,
+    className: "grid gap-2 rounded-xl bg-white p-3 md:grid-cols-[1fr_auto]"
+  }, /*#__PURE__*/React.createElement(Input, {
+    value: item,
+    onChange: e => updateDepartmentRequirement(setDepartmentalCompliance, period, index, e.target.value)
+  }), /*#__PURE__*/React.createElement(Button, {
+    variant: "destructive",
+    onClick: () => deleteDepartmentRequirement(setDepartmentalCompliance, period, index)
+  }, "Delete"))))))))), activeTab === "Reports" && hasAdvancedAccess && /*#__PURE__*/React.createElement("section", {
+    className: "grid gap-5 xl:grid-cols-2"
+  }, /*#__PURE__*/React.createElement(Card, null, /*#__PURE__*/React.createElement(CardContent, {
+    className: "grid gap-4 p-6"
+  }, /*#__PURE__*/React.createElement("h2", {
+    className: "font-bold text-blue-950"
+  }, "Executive Quality Reports"), /*#__PURE__*/React.createElement(SelectBox, {
+    value: reportPeriod,
+    onChange: e => setReportPeriod(e.target.value)
+  }, periods.map(p => /*#__PURE__*/React.createElement("option", {
+    key: p
+  }, p))), /*#__PURE__*/React.createElement(Button, {
+    onClick: generateReport
+  }, "Generate Report"), /*#__PURE__*/React.createElement(Button, {
+    variant: "outline",
+    onClick: () => generatedReport && navigator.clipboard?.writeText(generatedReport)
+  }, "Copy Report"), generatedReport && /*#__PURE__*/React.createElement("pre", {
+    className: "max-h-96 overflow-auto whitespace-pre-wrap rounded-xl bg-slate-900 p-4 text-xs text-white"
+  }, generatedReport))), /*#__PURE__*/React.createElement(Card, null, /*#__PURE__*/React.createElement(CardContent, {
+    className: "p-6"
+  }, /*#__PURE__*/React.createElement("h2", {
+    className: "font-bold text-blue-950"
+  }, "Reminder Centre"), /*#__PURE__*/React.createElement(Input, {
+    value: reminderMessage,
+    onChange: e => setReminderMessage(e.target.value)
+  }), /*#__PURE__*/React.createElement("div", {
+    className: "mt-3 grid gap-2 md:grid-cols-2"
+  }, /*#__PURE__*/React.createElement(Button, {
+    onClick: () => sendReminders(false)
+  }, "Send All Outstanding"), /*#__PURE__*/React.createElement(Button, {
+    variant: "outline",
+    onClick: () => sendReminders(true)
+  }, "Send Overdue Only")), /*#__PURE__*/React.createElement("h3", {
+    className: "mt-4 font-semibold"
+  }, "Reminder Log"), reminderLog.map(item => /*#__PURE__*/React.createElement("div", {
+    key: item.id,
+    className: "rounded-xl border bg-white p-3 text-sm"
+  }, /*#__PURE__*/React.createElement("b", null, item.title), /*#__PURE__*/React.createElement("p", null, "To: ", item.to), /*#__PURE__*/React.createElement("p", null, item.message), /*#__PURE__*/React.createElement("p", null, item.createdAt)))))), activeTab === "Admin" && hasAdvancedAccess && /*#__PURE__*/React.createElement("section", {
+    className: "grid gap-5 xl:grid-cols-2"
+  }, /*#__PURE__*/React.createElement(Card, null, /*#__PURE__*/React.createElement(CardContent, {
+    className: "grid gap-4 p-6"
+  }, /*#__PURE__*/React.createElement("h2", {
+    className: "font-bold text-blue-950"
+  }, "Add New Deliverable"), /*#__PURE__*/React.createElement(Input, {
+    placeholder: "Deliverable title",
+    value: newDeliverable.Title,
+    onChange: e => setNewDeliverable({
+      ...newDeliverable,
+      Title: e.target.value
+    })
+  }), /*#__PURE__*/React.createElement(Input, {
+    placeholder: "Description",
+    value: newDeliverable.Description,
+    onChange: e => setNewDeliverable({
+      ...newDeliverable,
+      Description: e.target.value
+    })
+  }), /*#__PURE__*/React.createElement(SelectBox, {
+    value: newDeliverable.AssignedToEmail,
+    onChange: e => setNewDeliverable({
+      ...newDeliverable,
+      AssignedToEmail: e.target.value
+    })
+  }, /*#__PURE__*/React.createElement("option", {
+    value: ""
+  }, "Assign user"), users.map(u => /*#__PURE__*/React.createElement("option", {
+    key: u.id,
+    value: u.email
+  }, u.name, " \u2014 ", u.email))), /*#__PURE__*/React.createElement(SelectBox, {
+    value: newDeliverable.Section,
+    onChange: e => setNewDeliverable({
+      ...newDeliverable,
+      Section: e.target.value
+    })
+  }, sections.map(s => /*#__PURE__*/React.createElement("option", {
+    key: s
+  }, s))), /*#__PURE__*/React.createElement("div", {
+    className: "rounded-md border bg-slate-50 px-3 py-2 text-sm"
+  }, "Location: ", DEFAULT_SITE), /*#__PURE__*/React.createElement(SelectBox, {
+    value: newDeliverable.Period,
+    onChange: e => setNewDeliverable({
+      ...newDeliverable,
+      Period: e.target.value
+    })
+  }, periods.map(p => /*#__PURE__*/React.createElement("option", {
+    key: p
+  }, p))), /*#__PURE__*/React.createElement(SelectBox, {
+    value: newDeliverable.Category,
+    onChange: e => setNewDeliverable({
+      ...newDeliverable,
+      Category: e.target.value
+    })
+  }, categoryOptions.map(c => /*#__PURE__*/React.createElement("option", {
+    key: c
+  }, c))), /*#__PURE__*/React.createElement(SelectBox, {
+    value: newDeliverable.Priority,
+    onChange: e => setNewDeliverable({
+      ...newDeliverable,
+      Priority: e.target.value
+    })
+  }, priorities.map(p => /*#__PURE__*/React.createElement("option", {
+    key: p
+  }, p))), /*#__PURE__*/React.createElement("div", {
+    className: "grid gap-3 md:grid-cols-3"
+  }, /*#__PURE__*/React.createElement(Input, {
+    type: "date",
+    value: newDeliverable.StartDate,
+    onChange: e => setNewDeliverable({
+      ...newDeliverable,
+      StartDate: e.target.value
+    })
+  }), /*#__PURE__*/React.createElement(Input, {
+    type: "date",
+    value: newDeliverable.DueDate,
+    onChange: e => setNewDeliverable({
+      ...newDeliverable,
+      DueDate: e.target.value
+    })
+  }), /*#__PURE__*/React.createElement(Input, {
+    type: "date",
+    value: newDeliverable.CompletionDate,
+    onChange: e => setNewDeliverable({
+      ...newDeliverable,
+      CompletionDate: e.target.value
+    })
+  })), /*#__PURE__*/React.createElement(Button, {
+    onClick: addDeliverable
+  }, "Create Deliverable"))), /*#__PURE__*/React.createElement(Card, null, /*#__PURE__*/React.createElement(CardContent, {
+    className: "grid gap-4 p-6"
+  }, /*#__PURE__*/React.createElement("h2", {
+    className: "font-bold text-blue-950"
+  }, "Team / Sections / Categories"), /*#__PURE__*/React.createElement(Input, {
+    placeholder: "Full name",
+    value: newMember.name,
+    onChange: e => setNewMember({
+      ...newMember,
+      name: e.target.value
+    })
+  }), /*#__PURE__*/React.createElement(Input, {
+    placeholder: "Email address",
+    value: newMember.email,
+    onChange: e => setNewMember({
+      ...newMember,
+      email: e.target.value
+    })
+  }), /*#__PURE__*/React.createElement(SelectBox, {
+    value: newMember.role,
+    onChange: e => setNewMember({
+      ...newMember,
+      role: e.target.value
+    })
+  }, roles.map(r => /*#__PURE__*/React.createElement("option", {
+    key: r
+  }, r))), /*#__PURE__*/React.createElement(Button, {
+    onClick: addTeamMember
+  }, "Add User"), /*#__PURE__*/React.createElement("div", {
+    className: "grid gap-2 md:grid-cols-[1fr_1fr_auto]"
+  }, /*#__PURE__*/React.createElement(Input, {
+    placeholder: "New section",
+    value: newSection,
+    onChange: e => setNewSection(e.target.value)
+  }), /*#__PURE__*/React.createElement(Input, {
+    placeholder: "Person responsible",
+    value: newSectionOwner,
+    onChange: e => setNewSectionOwner(e.target.value)
+  }), /*#__PURE__*/React.createElement(Button, {
+    onClick: addSection
+  }, "Add Section")), sections.map(section => /*#__PURE__*/React.createElement("div", {
+    key: section,
+    className: "grid gap-2 rounded-xl border bg-blue-50 p-3 md:grid-cols-[1.2fr_1fr_auto]"
+  }, /*#__PURE__*/React.createElement(Input, {
+    defaultValue: section,
+    onBlur: e => renameSection(section, e.target.value)
+  }), /*#__PURE__*/React.createElement(Input, {
+    placeholder: "Person responsible",
+    value: sectionOwners[section] || "",
+    onChange: e => updateSectionOwner(section, e.target.value)
+  }), /*#__PURE__*/React.createElement(Button, {
+    variant: "outline",
+    onClick: () => deleteSection(section)
+  }, "Delete"))), /*#__PURE__*/React.createElement("div", {
+    className: "rounded-2xl border bg-slate-50 p-4"
+  }, /*#__PURE__*/React.createElement("h3", {
+    className: "mb-3 font-bold text-blue-950"
+  }, "Editable Categories"), /*#__PURE__*/React.createElement("div", {
+    className: "mb-3 flex gap-2"
+  }, /*#__PURE__*/React.createElement(Input, {
+    placeholder: "New category",
+    value: newCategory,
+    onChange: e => setNewCategory(e.target.value)
+  }), /*#__PURE__*/React.createElement(Button, {
+    onClick: addCategory
+  }, "Add Category")), categoryOptions.map(c => /*#__PURE__*/React.createElement("div", {
+    key: c,
+    className: "grid gap-2 rounded-xl bg-white p-3 md:grid-cols-[1fr_auto]"
+  }, /*#__PURE__*/React.createElement(Input, {
+    defaultValue: c,
+    onBlur: e => renameCategory(c, e.target.value)
+  }), /*#__PURE__*/React.createElement(Button, {
+    variant: "outline",
+    onClick: () => deleteCategory(c)
+  }, "Delete")))))))));
+}
+ReactDOM.createRoot(document.getElementById("root")).render(/*#__PURE__*/React.createElement(App, null));
+});
+</script>
+</body>
+</html>
